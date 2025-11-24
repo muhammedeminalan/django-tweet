@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Add Tweet by Form</h1>
+<form action="" method="post">
+    {% csrf_token %}
+    {{form}}
+    <div class="mb-4">
+        <label for="nickname" class="form-label text-white fw-semibold"><i class="bi bi-person-circle"></i> Kullanıcı
+            Adı</label>
+        <input type="text" class="form-control form-control-lg" id="nickname" name="nickname"
+               placeholder="Kullanıcı adınızı girin" required/>
+    </div>
+    <button type="submit">Submit</button>
+</form>
+{% endblock %}  

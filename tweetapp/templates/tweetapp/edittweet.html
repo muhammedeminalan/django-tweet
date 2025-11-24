@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="edit-card">
+      <div class="card-glow"></div>
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <div class="edit-icon mb-3">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <h2 class="text-white fw-bold mb-2">Tweet'i Düzenle</h2>
+          <p class="text-white-50">Tweet'inizi güncelleyin</p>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          
+          {% if form.errors %}
+          <div class="alert alert-danger" style="border-radius: 1rem; background: rgba(220, 53, 69, 0.2); border: 2px solid rgba(220, 53, 69, 0.5);">
+            {{ form.errors }}
+          </div>
+          {% endif %}
+
+          <div class="mb-4">
+            <label for="{{ form.message.id_for_label }}" class="form-label text-white fw-semibold mb-3">
+              <i class="bi bi-chat-left-text-fill me-2"></i>{{ form.message.label }}
+            </label>
+            {{ form.message }}
+          </div>
+
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-submit flex-grow-1">
+              <i class="bi bi-check-circle-fill me-2"></i>Kaydet
+            </button>
+            <a href="{% url 'tweetapp:profile' %}" class="btn btn-cancel">
+              <i class="bi bi-x-circle-fill me-2"></i>İptal
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .edit-card {
+    position: relative;
+    border-radius: 2rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+
+  .card-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .edit-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+  }
+
+  textarea {
+    width: 100%;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+    padding: 1rem;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    padding: 1rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+  }
+
+  .btn-cancel {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 1rem;
+    padding: 1rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    color: white;
+  }
+</style>
+{% endblock %}

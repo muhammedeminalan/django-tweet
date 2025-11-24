@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row">
+    <!-- Profil Kartı -->
+    <div class="col-lg-4 mb-4">
+      <div class="profile-card">
+        <div class="card-glow"></div>
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <div class="profile-avatar mx-auto mb-3">
+              {% if user_profile.profile_picture %}
+                <img src="{{ user_profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-img">
+              {% else %}
+                <i class="bi bi-person-circle"></i>
+              {% endif %}
+            </div>
+            <h3 class="text-white fw-bold mb-1">{{ user.username }}</h3>
+            <p class="text-white-50 mb-3">
+              <i class="bi bi-envelope-fill me-1"></i>{{ user.email }}
+            </p>
+            <div class="profile-stats d-flex justify-content-around mt-4">
+              <div class="stat-item">
+                <div class="stat-number">{{ tweet_count }}</div>
+                <div class="stat-label">Tweet</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">{{ user.liked_tweets.count }}</div>
+                <div class="stat-label">Beğeni</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-info">
+            {% if user_profile.bio %}
+            <div class="info-item mb-3">
+              <i class="bi bi-info-circle-fill text-white me-2"></i>
+              <span class="text-white-50">{{ user_profile.bio }}</span>
+            </div>
+            {% endif %}
+            {% if user_profile.location %}
+            <div class="info-item mb-3">
+              <i class="bi bi-geo-alt-fill text-white me-2"></i>
+              <span class="text-white-50">{{ user_profile.location }}</span>
+            </div>
+            {% endif %}
+            {% if user_profile.birth_date %}
+            <div class="info-item mb-3">
+              <i class="bi bi-calendar-event-fill text-white me-2"></i>
+              <span class="text-white-50">{{ user_profile.birth_date|date:"d M Y" }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+              <i class="bi bi-clock-fill text-white me-2"></i>
+              <span class="text-white-50">{{ user_profile.created_at|date:"M Y" }}'den beri üye</span>
+            </div>
+          </div>
+
+          <a href="{% url 'tweetapp:editprofile' %}" class="btn btn-edit-profile mt-4 w-100">
+            <i class="bi bi-pencil-fill me-2"></i>Profili Düzenle
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tweet'ler -->
+    <div class="col-lg-8">
+      <div class="profile-tweets">
+        <h4 class="text-white mb-4">
+          <i class="bi bi-twitter me-2"></i>Tweet'lerim
+        </h4>
+        {% for tweet in user_tweets %}
+        <div class="tweet-card mb-4">
+          <div class="tweet-content p-4">
+            <div class="d-flex align-items-start mb-3">
+              <div class="avatar-circle me-3">
+                {% if user_profile.profile_picture %}
+                  <img src="{{ user_profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-img">
+                {% else %}
+                  <i class="bi bi-person-fill"></i>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <h5 class="mb-0 text-white fw-bold">{{ user.username }}</h5>
+                <small class="text-white-50">
+                  <i class="bi bi-at"></i>{{ user.username }} • <i class="bi bi-clock me-1"></i>{{ tweet.created_at|date:"d M Y, H:i" }}
+                </small>
+              </div>
+              <div class="tweet-actions">
+                <a href="{% url 'tweetapp:edittweet' tweet.id %}" class="btn btn-sm btn-outline-light me-2">
+                  <i class="bi bi-pencil-fill"></i>
+                </a>
+                <a href="{% url 'tweetapp:deletetweet' tweet.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bu tweet\'i silmek istediğinize emin misiniz?')">
+                  <i class="bi bi-trash-fill"></i>
+                </a>
+              </div>
+            </div>
+            <div class="tweet-message">
+              <p class="text-white fs-5 mb-3 lh-base">{{ tweet.message }}</p>
+              <div class="tweet-stats">
+                <span class="text-white-50">
+                  <i class="bi bi-heart-fill text-danger me-1"></i>{{ tweet.total_likes }} Beğeni
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+          <div class="empty-state">
+            <i class="bi bi-chat-left-quote display-1 text-muted mb-4"></i>
+            <h3 class="text-white mb-3">Henüz tweet yok</h3>
+            <p class="text-muted fs-5 mb-4">İlk tweet'inizi paylaşın!</p>
+            <a href="{% url 'tweetapp:addtweet' %}" class="btn btn-primary btn-lg px-5 py-3">
+              <i class="bi bi-plus-circle me-2"></i>Tweet Paylaş
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .profile-card {
+    position: relative;
+    border-radius: 2rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+    overflow: hidden;
+  }
+
+  .profile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-stats {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1rem;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: white;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .profile-info {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .btn-edit-profile {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    padding: 0.75rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-edit-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+  }
+
+  .tweet-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>
+{% endblock %}

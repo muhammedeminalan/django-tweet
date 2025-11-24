@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+      <div class="tweet-composer">
+        <div class="card-glow"></div>
+        <div class="composer-header">
+          <h2 class="text-white fw-bold mb-0">
+            <i class="bi bi-feather me-2"></i>Tweet Paylaş
+          </h2>
+          <p class="text-white-50 mb-0">Ne düşünüyorsun?</p>
+        </div>
+
+        <form method="post" id="tweetForm">
+          {% csrf_token %}
+          <div class="composer-body">
+            <div class="user-info mb-3">
+              <div class="user-avatar">
+                {% if request.user.profile.profile_picture %}
+                  <img src="{{ request.user.profile.profile_picture.url }}" alt="{{ request.user.username }}">
+                {% else %}
+                  <i class="bi bi-person-circle"></i>
+                {% endif %}
+              </div>
+              <div class="user-details">
+                <span class="username">{{ request.user.username }}</span>
+                <span class="user-handle">@{{ request.user.username }}</span>
+              </div>
+            </div>
+
+            <div class="tweet-input-wrapper">
+              <textarea 
+                name="message" 
+                id="tweetMessage" 
+                class="tweet-textarea" 
+                placeholder="Ne oluyor?"
+                maxlength="280"
+                rows="4"
+                required
+              ></textarea>
+              
+              <div class="tweet-tools">
+                <div class="tool-buttons">
+                  <button type="button" class="tool-btn" id="emojiBtn" title="Emoji ekle">
+                    <i class="bi bi-emoji-smile"></i>
+                  </button>
+                  <button type="button" class="tool-btn" id="gifBtn" title="GIF">
+                    <i class="bi bi-file-image"></i>
+                  </button>
+                  <button type="button" class="tool-btn" id="hashtagBtn" title="Hashtag ekle">
+                    <i class="bi bi-hash"></i>
+                  </button>
+                  <button type="button" class="tool-btn" id="mentionBtn" title="Mention ekle">
+                    <i class="bi bi-at"></i>
+                  </button>
+                </div>
+                
+                <div class="char-counter-wrapper">
+                  <svg class="char-counter-circle" width="32" height="32">
+                    <circle class="char-counter-bg" cx="16" cy="16" r="14"></circle>
+                    <circle class="char-counter-progress" cx="16" cy="16" r="14" id="progressCircle"></circle>
+                  </svg>
+                  <span class="char-count" id="charCount">280</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-footer">
+            <a href="{% url 'tweetapp:listtweet' %}" class="btn btn-cancel-composer">
+              <i class="bi bi-x-lg me-2"></i>İptal
+            </a>
+            <button type="submit" class="btn btn-tweet" id="tweetBtn" disabled>
+              <i class="bi bi-send-fill me-2"></i>Tweet
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Emoji Picker -->
+      <div class="emoji-picker" id="emojiPicker" style="display: none;">
+        <div class="emoji-header">
+          <span class="text-white fw-bold">Emoji Seç</span>
+          <button type="button" class="emoji-close" id="emojiClose">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tweet-composer {
+    position: relative;
+    border-radius: 2rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+
+  .composer-header {
+    padding: 2rem 2rem 1rem 2rem;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .composer-body {
+    padding: 2rem;
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+
+  .user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .user-details {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .username {
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .user-handle {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
+  }
+
+  .tweet-textarea {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    color: white;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    resize: none;
+    transition: all 0.3s ease;
+    min-height: 120px;
+  }
+
+  .tweet-textarea::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .tweet-textarea:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+  }
+
+  .tweet-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .tool-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .tool-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(102, 126, 234, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .tool-btn:hover {
+    background: rgba(102, 126, 234, 0.4);
+    color: white;
+    transform: scale(1.1);
+  }
+
+  .char-counter-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .char-counter-circle {
+    transform: rotate(-90deg);
+  }
+
+  .char-counter-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 3;
+  }
+
+  .char-counter-progress {
+    fill: none;
+    stroke: #667eea;
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
+    stroke-dasharray: 88;
+    stroke-dashoffset: 0;
+  }
+
+  .char-counter-progress.warning {
+    stroke: #f39c12;
+  }
+
+  .char-counter-progress.danger {
+    stroke: #e74c3c;
+  }
+
+  .char-count {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.9rem;
+    min-width: 35px;
+    text-align: right;
+  }
+
+  .char-count.warning {
+    color: #f39c12;
+  }
+
+  .char-count.danger {
+    color: #e74c3c;
+  }
+
+  .composer-footer {
+    padding: 1.5rem 2rem;
+    background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .btn-cancel-composer {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 2rem;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-cancel-composer:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+  }
+
+  .btn-tweet {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 2rem;
+    padding: 0.75rem 2.5rem;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-tweet:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+  }
+
+  .btn-tweet:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .emoji-picker {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 320px;
+    max-height: 400px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  .emoji-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .emoji-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .emoji-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.5rem;
+    padding: 1rem;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .emoji-item {
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .emoji-item:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.2);
+  }
+
+  @media (max-width: 768px) {
+    .emoji-picker {
+      width: 90%;
+      left: 5%;
+      right: 5%;
+    }
+  }
+</style>
+
+<script>
+  const textarea = document.getElementById('tweetMessage');
+  const charCount = document.getElementById('charCount');
+  const progressCircle = document.getElementById('progressCircle');
+  const tweetBtn = document.getElementById('tweetBtn');
+  const maxLength = 280;
+  const circumference = 88; // 2 * PI * 14
+
+  // Karakter sayacı
+  textarea.addEventListener('input', function() {
+    const length = this.value.length;
+    const remaining = maxLength - length;
+    
+    charCount.textContent = remaining;
+    
+    // Progress circle güncelle
+    const progress = (length / maxLength) * circumference;
+    progressCircle.style.strokeDashoffset = circumference - progress;
+    
+    // Renk değiştir
+    charCount.classList.remove('warning', 'danger');
+    progressCircle.classList.remove('warning', 'danger');
+    
+    if (remaining <= 20 && remaining > 0) {
+      charCount.classList.add('warning');
+      progressCircle.classList.add('warning');
+    } else if (remaining <= 0) {
+      charCount.classList.add('danger');
+      progressCircle.classList.add('danger');
+    }
+    
+    // Tweet butonu aktif/pasif
+    tweetBtn.disabled = length === 0 || length > maxLength;
+  });
+
+  // Emoji picker
+  const emojiBtn = document.getElementById('emojiBtn');
+  const emojiPicker = document.getElementById('emojiPicker');
+  const emojiClose = document.getElementById('emojiClose');
+  const emojiGrid = document.getElementById('emojiGrid');
+
+  const emojis = ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','👍','👎','👏','🙌','🤝','🙏','💪','✨','🔥','💯','❤️','💙','💚','💛','🧡','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','🎉','🎊','🎈','🎁','🏆','🥇','🥈','🥉','⭐','🌟','💫','✅','❌'];
+
+  emojis.forEach(emoji => {
+    const emojiItem = document.createElement('div');
+    emojiItem.className = 'emoji-item';
+    emojiItem.textContent = emoji;
+    emojiItem.addEventListener('click', function() {
+      const cursorPos = textarea.selectionStart;
+      const textBefore = textarea.value.substring(0, cursorPos);
+      const textAfter = textarea.value.substring(cursorPos);
+      textarea.value = textBefore + emoji + textAfter;
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = cursorPos + emoji.length;
+      textarea.dispatchEvent(new Event('input'));
+      emojiPicker.style.display = 'none';
+    });
+    emojiGrid.appendChild(emojiItem);
+  });
+
+  emojiBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    emojiPicker.style.display = emojiPicker.style.display === 'none' ? 'block' : 'none';
+  });
+
+  emojiClose.addEventListener('click', function() {
+    emojiPicker.style.display = 'none';
+  });
+
+  // Hashtag butonu
+  document.getElementById('hashtagBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    insertText('#');
+  });
+
+  // Mention butonu
+  document.getElementById('mentionBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    insertText('@');
+  });
+
+  function insertText(text) {
+    const cursorPos = textarea.selectionStart;
+    const textBefore = textarea.value.substring(0, cursorPos);
+    const textAfter = textarea.value.substring(cursorPos);
+    textarea.value = textBefore + text + textAfter;
+    textarea.focus();
+    textarea.selectionStart = textarea.selectionEnd = cursorPos + text.length;
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  // GIF butonu (placeholder)
+  document.getElementById('gifBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    alert('GIF özelliği yakında eklenecek! 🎬');
+  });
+</script>
+{% endblock %}

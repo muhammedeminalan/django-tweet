@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <h1 class="display-3 fw-bold text-white mb-3">
+          <i class="bi bi-twitter"></i> Tweet Akışı
+        </h1>
+        <p class="text-muted fs-5">Topluluktan gelen tüm tweet'ler</p>
+        <a href="{% url 'tweetapp:addtweet' %}" class="btn btn-primary btn-lg shadow-lg mt-3 px-5 py-3">
+          <i class="bi bi-plus-circle me-2"></i>Yeni Tweet Paylaş
+        </a>
+      </div>
+
+      <!-- Tweets List -->
+      <div class="tweets-container">
+        {% for tweet in tweets %}
+        <div class="tweet-card mb-4">
+          <div class="tweet-content p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div class="avatar-circle me-3">
+                {% if tweet.user.profile.profile_picture %}
+                  <img src="{{ tweet.user.profile.profile_picture.url }}" alt="{{ tweet.user.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                  <i class="bi bi-person-fill"></i>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <h5 class="mb-0 text-white fw-bold">
+                  {% if tweet.user %}
+                    {{ tweet.user.username }}
+                  {% else %}
+                    Anonim
+                  {% endif %}
+                </h5>
+                <small class="text-white-50">
+                  {% if tweet.user %}
+                    <i class="bi bi-at"></i>{{ tweet.user.username }} • 
+                  {% endif %}
+                  <i class="bi bi-clock me-1"></i>{{ tweet.created_at|date:"d M Y, H:i" }}
+                </small>
+              </div>
+              {% if user.is_authenticated and tweet.user == user %}
+              <div>
+                <a href="{% url 'tweetapp:deletetweet' tweet.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Bu tweet\'i silmek istediğinize emin misiniz?')">
+                  <i class="bi bi-trash-fill"></i>
+                </a>
+              </div>
+              {% endif %}
+            </div>
+            <div class="tweet-message">
+              <p class="text-white fs-5 mb-3 lh-base">{{ tweet.message }}</p>
+              <div class="tweet-actions-bar d-flex align-items-center gap-3">
+                {% if user.is_authenticated %}
+                <a href="{% url 'tweetapp:like_tweet' tweet.id %}" class="tweet-action-btn {% if user in tweet.likes.all %}liked{% endif %}">
+                  <i class="bi {% if user in tweet.likes.all %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>
+                  <span>{{ tweet.total_likes }}</span>
+                </a>
+                {% else %}
+                <span class="tweet-action-btn">
+                  <i class="bi bi-heart me-1"></i>
+                  <span>{{ tweet.total_likes }}</span>
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+          <div class="empty-state">
+            <i class="bi bi-chat-left-quote display-1 text-muted mb-4"></i>
+            <h3 class="text-white mb-3">Henüz tweet yok</h3>
+            <p class="text-muted fs-5 mb-4">İlk tweet'i paylaşan siz olun!</p>
+            <a href="{% url 'tweetapp:addtweet' %}" class="btn btn-primary btn-lg px-5 py-3">
+              <i class="bi bi-plus-circle me-2"></i>İlk Tweet'i Paylaş
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tweet-actions-bar {
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 1rem;
+  }
+
+  .tweet-action-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2rem;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .tweet-action-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+    color: white;
+  }
+
+  .tweet-action-btn.liked {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+  }
+
+  .tweet-action-btn.liked:hover {
+    background: rgba(220, 53, 69, 0.3);
+    color: #dc3545;
+  }
+
+  .tweet-action-btn i {
+    font-size: 1.2rem;
+  }
+</style>
+{% endblock %}
