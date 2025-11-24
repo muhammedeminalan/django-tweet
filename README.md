@@ -491,21 +491,7 @@ python manage.py collectstatic
 - View fonksiyonlarında `@login_required` decorator'ını kontrol edin
 - `LOGIN_URL` ayarını kontrol edin
 
-## 🔄 Gelecek Geliştirmeler
 
-- [ ] Takip sistemi (Follow/Unfollow)
-- [ ] Retweet özelliği
-- [ ] Yorum yapma sistemi
-- [ ] Hashtag desteği
-- [ ] Bildirimler sistemi
-- [ ] Direkt mesajlaşma
-- [ ] Arama ve filtreleme
-- [ ] Email doğrulama
-- [ ] Two-factor authentication
-- [ ] API endpoint'leri (REST)
-- [ ] Real-time güncellemeler (WebSocket)
-- [ ] Trend topicler
-- [ ] Gelişmiş profil analitiği
 
 ## 🤝 Katkıda Bulunma
 
